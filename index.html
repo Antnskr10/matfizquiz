@@ -1,0 +1,440 @@
+Oto uproszczona wersja strony – każde pytanie ma tylko opcje **TAK** lub **NIE**:
+```html
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Quiz: mat-fiz-inf – czy to dla Ciebie?</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            font-family: 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            padding: 2rem 1rem;
+            color: #f1f5f9;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .quiz-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        h1 {
+            font-size: 1.9rem;
+            background: linear-gradient(135deg, #c084fc, #60a5fa);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            margin-bottom: 0.5rem;
+        }
+
+        .sub {
+            color: #94a3b8;
+            border-top: 1px solid #334155;
+            border-bottom: 1px solid #334155;
+            display: inline-block;
+            padding: 0.4rem 1rem;
+            font-size: 0.9rem;
+        }
+
+        .question-card {
+            background: rgba(30, 41, 59, 0.8);
+            backdrop-filter: blur(2px);
+            border-radius: 1.5rem;
+            margin-bottom: 1.2rem;
+            padding: 1.2rem 1.5rem;
+            border: 1px solid #334155;
+            transition: 0.2s;
+        }
+
+        .question-text {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: baseline;
+            gap: 0.6rem;
+            flex-wrap: wrap;
+        }
+
+        .q-nr {
+            background: #3b82f6;
+            color: white;
+            border-radius: 40px;
+            padding: 0.2rem 0.8rem;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        .options {
+            display: flex;
+            gap: 1.2rem;
+            flex-wrap: wrap;
+            margin-top: 0.3rem;
+        }
+
+        .opt-btn {
+            background: #1e293b;
+            border: 1px solid #475569;
+            padding: 0.6rem 1.8rem;
+            border-radius: 60px;
+            font-size: 1rem;
+            font-weight: 600;
+            color: #e2e8f0;
+            cursor: pointer;
+            transition: 0.2s;
+            font-family: inherit;
+            min-width: 90px;
+            text-align: center;
+        }
+
+        .opt-btn:hover {
+            background: #2d3a54;
+            border-color: #60a5fa;
+            transform: scale(0.97);
+        }
+
+        .opt-btn.selected {
+            background: #3b82f6;
+            border-color: #93c5fd;
+            color: white;
+            box-shadow: 0 0 8px #3b82f680;
+        }
+
+        .action-bar {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin: 2rem 0 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        button {
+            background: #2d3a54;
+            border: none;
+            padding: 0.7rem 1.8rem;
+            font-size: 1rem;
+            font-weight: bold;
+            border-radius: 60px;
+            color: white;
+            cursor: pointer;
+            transition: 0.2s;
+            font-family: inherit;
+            border: 1px solid #475569;
+        }
+
+        button.primary {
+            background: #2563eb;
+            border-color: #60a5fa;
+        }
+
+        button.primary:hover {
+            background: #1d4ed8;
+        }
+
+        button:hover {
+            background: #3b4a6b;
+        }
+
+        .result-box {
+            background: #0f172a;
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+            margin-top: 2rem;
+            border-left: 5px solid #3b82f6;
+        }
+
+        .result-title {
+            font-size: 1.4rem;
+            font-weight: bold;
+            margin-bottom: 0.8rem;
+        }
+
+        .verdict {
+            font-size: 1.2rem;
+            margin-bottom: 0.8rem;
+            font-weight: 600;
+        }
+
+        .description {
+            line-height: 1.5;
+            color: #cbd5e1;
+        }
+
+        .progress {
+            font-size: 0.85rem;
+            color: #94a3b8;
+            text-align: center;
+            margin-top: 1rem;
+        }
+
+        footer {
+            text-align: center;
+            font-size: 0.7rem;
+            color: #475569;
+            margin-top: 2rem;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="quiz-header">
+        <h1>📐 mat-fiz-inf · quiz predyspozycji</h1>
+        <div class="sub">✔️ odpowiadaj TAK lub NIE — sprawdź, czy to klasa dla Ciebie</div>
+    </div>
+
+    <div id="quizApp"></div>
+
+    <footer>
+        🧪 szczere odpowiedzi = trafniejszy wynik
+    </footer>
+</div>
+
+<script>
+    // 5 pytań: tylko odpowiedzi TAK / NIE
+    const questions = [
+        {
+            text: "🧠 Czy myślisz logicznie?",
+            takScore: 2,
+            nieScore: 0
+        },
+        {
+            text: "✨ Czy jesteś kreatywny?",
+            takScore: 2,
+            nieScore: 0
+        },
+        {
+            text: "📖 Czy lubisz klasyczne zadania?",
+            takScore: 1,
+            nieScore: 1
+        },
+        {
+            text: "⚛️ Czy lubisz przedmioty ścisłe? (matematyka, fizyka, informatyka)",
+            takScore: 2,
+            nieScore: 0
+        },
+        {
+            text: "📚 Czy wolisz polski czy matematykę?",
+            takScore: 2,      // TAK = wolę matematykę (bardziej ścisłe)
+            nieScore: 0,      // NIE = wolę polski (humanistyczne)
+            customLabel: { tak: "📐 Wolę matematykę", nie: "📖 Wolę polski" }
+        }
+    ];
+
+    let answers = new Array(questions.length).fill(null);  // null = brak odpowiedzi
+
+    function render() {
+        const app = document.getElementById('quizApp');
+        if (!app) return;
+
+        let html = `<div class="quiz-container">`;
+
+        // pytania
+        questions.forEach((q, idx) => {
+            const selected = answers[idx];
+            // etykiety dla TAK/NIE (domyślnie "TAK" / "NIE", ale dla ostatniego specjalne)
+            let takLabel = "✅ TAK";
+            let nieLabel = "❌ NIE";
+            if (idx === questions.length - 1 && q.customLabel) {
+                takLabel = q.customLabel.tak;
+                nieLabel = q.customLabel.nie;
+            } else {
+                takLabel = "✅ TAK";
+                nieLabel = "❌ NIE";
+            }
+
+            html += `
+                <div class="question-card" data-qidx="${idx}">
+                    <div class="question-text">
+                        <span class="q-nr">${idx+1}</span>
+                        <span>${q.text}</span>
+                    </div>
+                    <div class="options">
+                        <div class="opt-btn ${selected === true ? 'selected' : ''}" data-choice="tak" data-idx="${idx}">
+                            ${takLabel}
+                        </div>
+                        <div class="opt-btn ${selected === false ? 'selected' : ''}" data-choice="nie" data-idx="${idx}">
+                            ${nieLabel}
+                        </div>
+                    </div>
+                </div>
+            `;
+        });
+
+        // przyciski akcji
+        html += `
+            <div class="action-bar">
+                <button id="submitQuiz" class="primary">📊 Sprawdź wynik</button>
+                <button id="resetQuiz">⟳ Wyczyść wszystko</button>
+            </div>
+            <div id="resultArea"></div>
+            <div class="progress" id="progressInfo"></div>
+        `;
+
+        app.innerHTML = html;
+
+        // stan zaawansowania
+        const answeredCount = answers.filter(a => a !== null).length;
+        const progressSpan = document.getElementById('progressInfo');
+        if (progressSpan) {
+            progressSpan.innerText = `Odpowiedziano na ${answeredCount} z ${questions.length} pytań`;
+        }
+
+        // dodanie nasłuchiwania na przyciski odpowiedzi
+        document.querySelectorAll('.opt-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const idx = parseInt(btn.dataset.idx);
+                const choice = btn.dataset.choice; // "tak" lub "nie"
+                if (isNaN(idx)) return;
+
+                if (choice === 'tak') {
+                    answers[idx] = true;
+                } else if (choice === 'nie') {
+                    answers[idx] = false;
+                }
+                render(); // odśwież widok
+            });
+        });
+
+        const submitBtn = document.getElementById('submitQuiz');
+        if (submitBtn) submitBtn.addEventListener('click', showResult);
+        
+        const resetBtn = document.getElementById('resetQuiz');
+        if (resetBtn) resetBtn.addEventListener('click', resetAll);
+    }
+
+    function calculateScore() {
+        let totalScore = 0;
+        let maxPossible = 0;
+        
+        for (let i = 0; i < questions.length; i++) {
+            const q = questions[i];
+            const maxQ = Math.max(q.takScore, q.nieScore);
+            maxPossible += maxQ;
+            
+            if (answers[i] === null) continue;
+            
+            if (answers[i] === true) {
+                totalScore += q.takScore;
+            } else {
+                totalScore += q.nieScore;
+            }
+        }
+        return { totalScore, maxPossible };
+    }
+
+    function showResult() {
+        // sprawdź czy wszystkie pytania mają odpowiedź
+        const allAnswered = answers.every(a => a !== null);
+        if (!allAnswered) {
+            const resultDiv = document.getElementById('resultArea');
+            if (resultDiv) {
+                resultDiv.innerHTML = `
+                    <div class="result-box" style="border-left-color: #f97316;">
+                        <div class="result-title">⚠️ Niekompletny quiz</div>
+                        <div class="description">
+                            Odpowiedz na wszystkie 5 pytań (TAK/NIE), żeby zobaczyć pełną diagnozę.
+                        </div>
+                    </div>
+                `;
+            }
+            return;
+        }
+        
+        const { totalScore, maxPossible } = calculateScore();
+        const percent = (totalScore / maxPossible) * 100;
+        
+        let verdict = "";
+        let description = "";
+        let icon = "";
+        
+        if (percent >= 75) {
+            icon = "🚀";
+            verdict = "💪 Jesteś stworzony do klasy mat-fiz-inf!";
+            description = `Twój wynik (${Math.round(percent)}%) wskazuje, że masz predyspozycje idealne pod kątem logicznego myślenia, kreatywności w rozwiązywaniu problemów oraz wyraźną sympatię do przedmiotów ścisłych. 
+            Matematyka, fizyka, informatyka to dziedziny, w których prawdopodobnie odnajdziesz satysfakcję i będziesz osiągać dobre wyniki. Cenisz zarówno schematyczne zadania (które dają solidną podstawę), jak i twórcze podejście. Śmiało wybieraj profil mat-fiz-inf – możesz w nim rozwinąć skrzydła! 🧬⚛️`;
+        } 
+        else if (percent >= 45) {
+            icon = "⚖️";
+            verdict = "🤔 Masz mieszane predyspozycje – możesz odnaleźć się w klasie ścisłej, ale...";
+            description = `Twój wynik (${Math.round(percent)}%) pokazuje równowagę między myśleniem ścisłym a humanistycznym. Być może lubisz przedmioty techniczne, ale nie przepadasz za monotonnymi zadaniami, albo kreatywność kierujesz w inną stronę. 
+            Klasa mat-fiz-inf nie jest wykluczona, ale musisz liczyć się z koniecznością systematycznej pracy i dużą ilością abstrakcyjnych koncepcji. Jeśli masz choć jeden przedmiot ścisły, który naprawdę Cię kręci (np. informatyka), możesz w tej klasie być szczęśliwy. W przeciwnym razie warto rozważyć profil politechniczny lub ekonomiczny.`;
+        }
+        else {
+            icon = "🌿";
+            verdict = "🎭 Klasa mat-fiz-inf prawdopodobnie nie jest Twoim pierwszym wyborem";
+            description = `Uzyskałeś/aś wynik (${Math.round(percent)}%), który sugeruje, że Twoje preferencje kierują się bardziej ku humanistyce, sztuce lub praktycznym zastosowaniom bez zagłębiania się w teoretyczne, abstrakcyjne myślenie. 
+            Klasa mat-fiz-inf wymaga ogromnej dawki logicznego rozumowania, samodzielnego rozwiązywania niestandardowych zadań i ciągłego kontaktu z matematyką/fizyką na wysokim poziomie. 
+            Nie oznacza to, że jesteś gorszym uczniem! Możesz doskonale rozwijać się w klasie humanistycznej, artystycznej, ekonomicznej lub na profilu językowym. Słuchaj swoich mocnych stron. 🌟`;
+        }
+        
+        const resultHTML = `
+            <div class="result-box">
+                <div class="result-title">${icon} Twój wynik: ${Math.round(percent)}% (${totalScore}/${maxPossible} pkt)</div>
+                <div class="verdict">${verdict}</div>
+                <div class="description">${description}</div>
+                <div style="margin-top: 1rem; font-size:0.85rem; border-top: 1px solid #334155; padding-top: 0.7rem;">
+                📌 Podsumowanie odpowiedzi:<br>
+                ${generateAnswerSummary()}
+                </div>
+            </div>
+        `;
+        
+        const resultDiv = document.getElementById('resultArea');
+        if (resultDiv) {
+            resultDiv.innerHTML = resultHTML;
+        }
+        
+        // przewiń do wyniku
+        resultDiv.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    
+    function generateAnswerSummary() {
+        let summary = "";
+        for (let i = 0; i < questions.length; i++) {
+            const q = questions[i];
+            const ans = answers[i];
+            let answerText = "";
+            if (ans === true) {
+                if (i === questions.length-1 && q.customLabel) answerText = q.customLabel.tak;
+                else answerText = "TAK";
+            } else {
+                if (i === questions.length-1 && q.customLabel) answerText = q.customLabel.nie;
+                else answerText = "NIE";
+            }
+            let shortText = q.text.length > 45 ? q.text.substring(0, 42)+"..." : q.text;
+            summary += `▪️ ${i+1}. ${shortText} → <strong>${answerText}</strong><br>`;
+        }
+        return summary;
+    }
+    
+    function resetAll() {
+        answers = new Array(questions.length).fill(null);
+        render();
+        const resultDiv = document.getElementById('resultArea');
+        if (resultDiv) {
+            resultDiv.innerHTML = '';
+        }
+        const progressSpan = document.getElementById('progressInfo');
+        if (progressSpan) {
+            progressSpan.innerText = `Odpowiedziano na 0 z ${questions.length} pytań`;
+        }
+    }
+    
+    // start
+    render();
+</script>
+</body>
+</html>
+```
